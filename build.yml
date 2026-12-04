@@ -1,0 +1,28 @@
+name: Build AML Plugin (armeabi-v7a)
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Android NDK
+        uses: android-actions/setup-ndk@v2
+        with:
+          ndk-version: r25c
+
+      - name: Build with ndk-build
+        run: $ANDROID_NDK_HOME/ndk-build -C jni -j$(nproc)
+
+      - name: Upload .so artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: libaudiofix-armeabi-v7a
+          path: libs/armeabi-v7a/*.so
